@@ -3,7 +3,7 @@ package cn.edu.whut.sept.zuul;
 /**
  * 该类用于封装用户输入的游戏指令信息.
  * 一条指令目前由两个字符串组成：commandWord和secondWord.
- *
+ * <p>
  * 在创建该类实例前，命令词的有效性已经过检查；如果用户输入了无效命令，
  * 则命令词会被设为null；如果命令只包含一个词，则第二个词为null.
  *
@@ -12,8 +12,8 @@ package cn.edu.whut.sept.zuul;
  */
 public class Command
 {
-    private String commandWord;
-    private String secondWord;
+    private final String commandWord;
+    private final String secondWord;
 
     /**
      * 创建一个命令对象，需提供第一个词和第二个词（其中一个或两个均可为null）.
