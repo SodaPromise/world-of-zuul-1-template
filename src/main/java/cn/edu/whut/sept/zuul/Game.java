@@ -1,30 +1,59 @@
+package cn.edu.whut.sept.zuul;
+
+import cn.edu.whut.sept.zuul.command.CommandHandler;
+import cn.edu.whut.sept.zuul.command.GoCommand;
+import cn.edu.whut.sept.zuul.command.HelpCommand;
+import cn.edu.whut.sept.zuul.command.QuitCommand;
+
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
  * 《World of Zuul》是一款简单的文本冒险游戏。用户可以在一些房间组成的迷宫中探险。
  * 你们可以通过扩展该游戏的功能使它更有趣!.
- *
+ * <p>
  * 如果想开始执行这个游戏，用户需要创建Game类的一个实例并调用“play”方法。
- *
- * Game类的实例将创建并初始化所有其他类:它创建所有房间，并将它们连接成迷宫；它创建解析器
- * 接收用户输入，并将用户输入转换成命令后开始运行游戏。
+ * <p>
+ * Game类的实例将创建并初始化所有其他类:它创建所有房间，并将它们连接成迷宫；它创建命令注册表
+ * 与解析器接收用户输入，并通过命令模式将指令分派给对应的命令处理器执行。
  *
  * @author  Michael Kölling and David J. Barnes
- * @version 1.0
+ * @version 1.1
  */
-package cn.edu.whut.sept.zuul;
-
 public class Game
 {
-    private Parser parser;
+    private final CommandWords commandWords;
+    private final Parser parser;
     private Room currentRoom;
 
     /**
-     * 创建游戏并初始化内部数据和解析器.
+     * 创建游戏并初始化迷宫房间、命令注册表与解析器.
      */
     public Game()
     {
+        this.commandWords = new CommandWords();
+        registerCommands();
         createRooms();
-        parser = new Parser();
+        this.parser = new Parser(commandWords);
+    }
+
+    /**
+     * 注册游戏支持的全部命令处理器.
+     * 后续扩充新命令时，只需实现 CommandHandler 接口并在此注册即可，无需改动 processCommand() 方法.
+     */
+    private void registerCommands()
+    {
+        commandWords.registerCommand("go", new GoCommand());
+        commandWords.registerCommand("help", new HelpCommand());
+        commandWords.registerCommand("quit", new QuitCommand());
+    }
+
+    /**
+     * 允许动态注册自定义命令处理器（方便后续功能扩展与单元测试验证）.
+     * @param word 命令词名称.
+     * @param handler 对应的命令处理器实现.
+     */
+    public void registerCommand(String word, CommandHandler handler)
+    {
+        commandWords.registerCommand(word, handler);
     }
 
     /**
@@ -59,7 +88,7 @@ public class Game
     }
 
     /**
-     *  游戏主控循环，直到用户输入退出命令后结束整个程序.
+     * 游戏主控循环，直到用户输入退出命令后结束整个程序.
      */
     public void play()
     {
@@ -69,7 +98,7 @@ public class Game
         // execute them until the game is over.
 
         boolean finished = false;
-        while (! finished) {
+        while (!finished) {
             Command command = parser.getCommand();
             finished = processCommand(command);
         }
@@ -91,85 +120,57 @@ public class Game
 
     /**
      * 执行用户输入的游戏指令.
+     * 重构后通过命令注册表直接查找并调用对应的 CommandHandler，彻底消除 if-else 分支膨胀问题.
      * @param command 待处理的游戏指令，由解析器从用户输入内容生成.
-     * @return 如果执行的是游戏结束指令，则返回true，否则返回false.
+     * @return 如果执行的是游戏结束指令，则返回 true，否则返回 false.
      */
-    private boolean processCommand(Command command)
+    public boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
-        if(command.isUnknown()) {
+        if (command == null || command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // else command not recognised.
-        return wantToQuit;
-    }
-
-    // implementations of user commands:
-
-    /**
-     * 执行help指令，在终端打印游戏帮助信息.
-     * 此处会输出游戏中用户可以输入的命令列表
-     */
-    private void printHelp()
-    {
-        System.out.println("You are lost. You are alone. You wander");
-        System.out.println("around at the university.");
-        System.out.println();
-        System.out.println("Your command words are:");
-        parser.showCommands();
-    }
-
-    /**
-     * 执行go指令，向房间的指定方向出口移动，如果该出口连接了另一个房间，则会进入该房间，
-     * 否则打印输出错误提示信息.
-     */
-    private void goRoom(Command command)
-    {
-        if(!command.hasSecondWord()) {
-            // if there is no second word, we don't know where to go...
-            System.out.println("Go where?");
-            return;
-        }
-
-        String direction = command.getSecondWord();
-
-        // Try to leave current room.
-        Room nextRoom = currentRoom.getExit(direction);
-
-        if (nextRoom == null) {
-            System.out.println("There is no door!");
-        }
-        else {
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
-        }
-    }
-
-    /**
-     * 执行Quit指令，用户退出游戏。如果用户在命令中输入了其他参数，则进一步询问用户是否真的退出.
-     * @return 如果游戏需要退出则返回true，否则返回false.
-     */
-    private boolean quit(Command command)
-    {
-        if(command.hasSecondWord()) {
-            System.out.println("Quit what?");
+        CommandHandler handler = commandWords.getCommandHandler(command.getCommandWord());
+        if (handler == null) {
+            System.out.println("I don't know what you mean...");
             return false;
         }
-        else {
-            return true;  // signal that we want to quit
-        }
+        return handler.execute(this, command);
+    }
+
+    /**
+     * 获取玩家当前所在的房间对象.
+     * @return 当前所在的 Room 对象.
+     */
+    public Room getCurrentRoom()
+    {
+        return currentRoom;
+    }
+
+    /**
+     * 更新玩家当前所在的房间对象.
+     * @param currentRoom 新的当前房间对象.
+     */
+    public void setCurrentRoom(Room currentRoom)
+    {
+        this.currentRoom = currentRoom;
+    }
+
+    /**
+     * 获取当前游戏使用的命令注册表对象.
+     * @return CommandWords 命令注册表实例.
+     */
+    public CommandWords getCommandWords()
+    {
+        return commandWords;
+    }
+
+    /**
+     * 打印输出当前游戏支持的所有合法命令词列表.
+     */
+    public void showCommands()
+    {
+        parser.showCommands();
     }
 }

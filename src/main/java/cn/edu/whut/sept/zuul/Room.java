@@ -1,19 +1,20 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
-import java.util.HashMap;
 
 /**
  * 该类表示“World-of-Zuul”冒险游戏中的一个房间（场景地点）.
  * 每个房间通过出口（exits）与其他房间相连，每个出口对应一个方向并指向相邻的房间.
  *
  * @author  Michael Kölling and David J. Barnes
- * @version 1.0
+ * @version 1.1
  */
 public class Room
 {
-    private String description;
-    private HashMap<String, Room> exits;
+    private final String description;
+    private final Map<String, Room> exits;
 
     /**
      * 创建一个带有指定描述的房间，初始时不包含任何出口.
@@ -22,7 +23,7 @@ public class Room
     public Room(String description)
     {
         this.description = description;
-        exits = new HashMap<>();
+        this.exits = new LinkedHashMap<>();
     }
 
     /**
@@ -54,17 +55,17 @@ public class Room
     }
 
     /**
-     * 拼接并返回描述当前房间所有出口方向的字符串，例如“Exits: north west”.
+     * 使用 StringBuilder 拼接并返回描述当前房间所有出口方向的字符串，例如“Exits: east south west”.
      * @return 房间所有出口方向的字符串表示.
      */
     private String getExitString()
     {
-        String returnString = "Exits:";
+        StringBuilder returnString = new StringBuilder("Exits:");
         Set<String> keys = exits.keySet();
-        for(String exit : keys) {
-            returnString += " " + exit;
+        for (String exit : keys) {
+            returnString.append(" ").append(exit);
         }
-        return returnString;
+        return returnString.toString();
     }
 
     /**

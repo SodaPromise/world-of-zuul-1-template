@@ -1,33 +1,45 @@
 package cn.edu.whut.sept.zuul;
 
+import java.io.InputStream;
 import java.util.Scanner;
 
 /**
  * 该类是“World-of-Zuul”应用程序的命令解析器.
- * 解析器从终端读取用户输入的一行文本，尝试将其拆分为最多两个单词，
- * 并校验第一个词是否为合法命令词后封装为Command对象返回.
+ * 解析器从输入流读取用户输入的一行文本，尝试将其拆分为最多两个单词，
+ * 并借助 CommandWords 校验第一个词是否为合法命令词后封装为 Command 对象返回.
  *
  * @author  Michael Kölling and David J. Barnes
- * @version 1.0
+ * @version 1.1
  */
 public class Parser
 {
-    private CommandWords commands;  // 保存所有合法的命令词
-    private Scanner reader;         // 命令输入流读取器
+    private final CommandWords commands;  // 共享的命令注册表
+    private final Scanner reader;         // 命令输入流读取器
 
     /**
-     * 创建一个解析器实例，初始化合法命令词集合与标准输入读取器.
+     * 使用指定的命令注册表和标准输入流创建一个解析器实例.
+     * @param commands 游戏使用的命令注册表.
      */
-    public Parser()
+    public Parser(CommandWords commands)
     {
-        commands = new CommandWords();
-        reader = new Scanner(System.in);
+        this(commands, System.in);
     }
 
     /**
-     * 从终端读取用户的下一条输入，并将其解析为对应的Command对象.
-     * 若第一个词不是合法命令词，则返回一个命令词为null的未知命令对象.
-     * @return 解析生成的Command对象.
+     * 使用指定的命令注册表和自定义输入流创建一个解析器实例（便于单元测试注入模拟输入）.
+     * @param commands 游戏使用的命令注册表.
+     * @param inputStream 读取命令的输入流.
+     */
+    public Parser(CommandWords commands, InputStream inputStream)
+    {
+        this.commands = commands;
+        this.reader = new Scanner(inputStream);
+    }
+
+    /**
+     * 从输入流读取用户的下一条输入，并将其解析为对应的 Command 对象.
+     * 若输入流已结束，返回退出指令；若第一个词不是合法命令词，则返回命令词为 null 的未知命令对象.
+     * @return 解析生成的 Command 对象.
      */
     public Command getCommand()
     {
@@ -37,19 +49,24 @@ public class Parser
 
         System.out.print("> ");     // 打印输入提示符
 
+        if (!reader.hasNextLine()) {
+            // 输入流到达末尾时安全退出，避免抛出 NoSuchElementException
+            return new Command("quit", null);
+        }
         inputLine = reader.nextLine();
 
-        // 从输入行中依次提取前两个单词（其余多余单词将被忽略）
-        Scanner tokenizer = new Scanner(inputLine);
-        if(tokenizer.hasNext()) {
-            word1 = tokenizer.next();   // 提取第一个词
-            if(tokenizer.hasNext()) {
-                word2 = tokenizer.next();   // 提取第二个词
+        // 使用 try-with-resources 确保局部 Scanner 正确关闭，避免资源泄漏
+        try (Scanner tokenizer = new Scanner(inputLine)) {
+            if (tokenizer.hasNext()) {
+                word1 = tokenizer.next();       // 提取第一个词
+                if (tokenizer.hasNext()) {
+                    word2 = tokenizer.next();   // 提取第二个词
+                }
             }
         }
 
-        // 检查第一个词是否为合法命令词，并构造对应的Command对象
-        if(commands.isCommand(word1)) {
+        // 检查第一个词是否为合法命令词，并构造对应的 Command 对象
+        if (commands.isCommand(word1)) {
             return new Command(word1, word2);
         }
         else {
