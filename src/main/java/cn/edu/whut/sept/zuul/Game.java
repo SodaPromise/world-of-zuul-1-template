@@ -4,6 +4,7 @@ import cn.edu.whut.sept.zuul.command.CommandHandler;
 import cn.edu.whut.sept.zuul.command.GoCommand;
 import cn.edu.whut.sept.zuul.command.HelpCommand;
 import cn.edu.whut.sept.zuul.command.QuitCommand;
+import cn.edu.whut.sept.zuul.command.LookCommand;
 
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
@@ -44,6 +45,7 @@ public class Game
         commandWords.registerCommand("go", new GoCommand());
         commandWords.registerCommand("help", new HelpCommand());
         commandWords.registerCommand("quit", new QuitCommand());
+        commandWords.registerCommand("look", new LookCommand());
     }
 
     /**
@@ -83,6 +85,22 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        // 为各个房间放置初始物品
+        outside.addItem(new Item("map", "a folded campus map", 1));
+        outside.addItem(new Item("stone", "a heavy decorative stone", 8));
+
+        theater.addItem(new Item("notebook", "a lecture notebook", 2));
+        theater.addItem(new Item("projector", "a heavy classroom projector", 12));
+
+        pub.addItem(new Item("coffee", "a warm cup of coffee", 1));
+        pub.addItem(new Item("mug", "a ceramic campus mug", 2));
+
+        lab.addItem(new Item("laptop", "an old lab laptop", 5));
+        lab.addItem(new Item("usb", "a 32GB USB flash drive", 1));
+
+        office.addItem(new Item("key", "a brass master key", 1));
+        office.addItem(new Item("textbook", "a software engineering textbook", 3));
 
         currentRoom = outside;  // start game outside
     }
