@@ -1,13 +1,20 @@
 package cn.edu.whut.sept.zuul;
 
 import cn.edu.whut.sept.zuul.command.CommandHandler;
+import cn.edu.whut.sept.zuul.command.DropCommand;
+import cn.edu.whut.sept.zuul.command.EatCommand;
 import cn.edu.whut.sept.zuul.command.GoCommand;
 import cn.edu.whut.sept.zuul.command.HelpCommand;
+import cn.edu.whut.sept.zuul.command.ItemsCommand;
 import cn.edu.whut.sept.zuul.command.QuitCommand;
 import cn.edu.whut.sept.zuul.command.LookCommand;
+import cn.edu.whut.sept.zuul.command.TakeCommand;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 /**
- * 该类是“World-of-Zuul”应用程序的主类。
+ * 该类是“World-of-Zuul”应用程序的主类.
  * 《World of Zuul》是一款简单的文本冒险游戏。用户可以在一些房间组成的迷宫中探险。
  * 你们可以通过扩展该游戏的功能使它更有趣!.
  * <p>
@@ -23,17 +30,37 @@ public class Game
 {
     private final CommandWords commandWords;
     private final Parser parser;
-    private Room currentRoom;
+    private final Player player;
+    private final Random random;
+    private final List<Room> allRooms;
 
     /**
      * 创建游戏并初始化迷宫房间、命令注册表与解析器.
+     * 本构造方法使用默认的随机数发生器，适用于正常游玩.
      */
     public Game()
     {
+        this(new Random());
+    }
+
+    /**
+     * 创建游戏并使用指定的随机数发生器.
+     * 允许注入随机数发生器，可以使“魔法饼干出现在哪个房间”等随机事件在单元测试中变得可预测.
+     * @param random 用于生成随机数的随机数发生器，不能为 null.
+     */
+    public Game(Random random)
+    {
+        if (random == null) {
+            throw new IllegalArgumentException("Random must not be null.");
+        }
+        this.random = random;
+        this.allRooms = new ArrayList<>();
+        this.player = new Player("Student");
         this.commandWords = new CommandWords();
         registerCommands();
         createRooms();
         this.parser = new Parser(commandWords);
+        spawnMagicCookie();
     }
 
     /**
@@ -46,6 +73,10 @@ public class Game
         commandWords.registerCommand("help", new HelpCommand());
         commandWords.registerCommand("quit", new QuitCommand());
         commandWords.registerCommand("look", new LookCommand());
+        commandWords.registerCommand("take", new TakeCommand());
+        commandWords.registerCommand("drop", new DropCommand());
+        commandWords.registerCommand("items", new ItemsCommand());
+        commandWords.registerCommand("eat", new EatCommand());
     }
 
     /**
@@ -102,7 +133,29 @@ public class Game
         office.addItem(new Item("key", "a brass master key", 1));
         office.addItem(new Item("textbook", "a software engineering textbook", 3));
 
-        currentRoom = outside;  // start game outside
+        allRooms.add(outside);
+        allRooms.add(theater);
+        allRooms.add(pub);
+        allRooms.add(lab);
+        allRooms.add(office);
+
+        player.setCurrentRoom(outside);  // start game outside
+    }
+
+    /**
+     * 在随机选择的某个房间中投放一块魔法饼干.
+     * 饼干重量为 0，因此不会影响玩家的负重计算，吃掉后可以提升负重上限.
+     * @return 投放了饼干的房间对象；若没有任何房间则返回 null.
+     */
+    public Room spawnMagicCookie()
+    {
+        if (allRooms.isEmpty()) {
+            return null;
+        }
+        Room room = allRooms.get(random.nextInt(allRooms.size()));
+        room.addItem(new Item(Player.MAGIC_COOKIE_NAME,
+                "a mysterious cookie that boosts your carrying capacity", 0));
+        return room;
     }
 
     /**
@@ -133,7 +186,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -158,12 +211,21 @@ public class Game
     }
 
     /**
+     * 获取游戏中的玩家对象.
+     * @return 玩家实例.
+     */
+    public Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
      * 获取玩家当前所在的房间对象.
      * @return 当前所在的 Room 对象.
      */
     public Room getCurrentRoom()
     {
-        return currentRoom;
+        return player.getCurrentRoom();
     }
 
     /**
@@ -172,7 +234,7 @@ public class Game
      */
     public void setCurrentRoom(Room currentRoom)
     {
-        this.currentRoom = currentRoom;
+        player.setCurrentRoom(currentRoom);
     }
 
     /**
