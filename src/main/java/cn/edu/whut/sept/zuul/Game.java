@@ -10,8 +10,11 @@ import cn.edu.whut.sept.zuul.command.QuitCommand;
 import cn.edu.whut.sept.zuul.command.LookCommand;
 import cn.edu.whut.sept.zuul.command.TakeCommand;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.function.Consumer;
 
 /**
  * 该类是“World-of-Zuul”应用程序的主类.
@@ -33,6 +36,7 @@ public class Game
     private final Player player;
     private final Random random;
     private final List<Room> allRooms;
+    private final Consumer<String> output;
 
     /**
      * 创建游戏并初始化迷宫房间、命令注册表与解析器.
@@ -40,7 +44,7 @@ public class Game
      */
     public Game()
     {
-        this(new Random());
+        this(new Random(), System.out::println);
     }
 
     /**
@@ -50,10 +54,26 @@ public class Game
      */
     public Game(Random random)
     {
+        this(random, System.out::println);
+    }
+
+    /**
+     * 创建游戏并使用指定的随机数发生器与输出通道.
+     * 允许注入输出通道后，控制台版与图形界面版可以共用同一套游戏逻辑，
+     * 仅将提示信息的输出去向分别指向终端与图形界面的日志区.
+     * @param random 用于生成随机数的随机数发生器，不能为 null.
+     * @param output 游戏提示信息的输出通道，不能为 null.
+     */
+    public Game(Random random, Consumer<String> output)
+    {
         if (random == null) {
             throw new IllegalArgumentException("Random must not be null.");
         }
+        if (output == null) {
+            throw new IllegalArgumentException("Output must not be null.");
+        }
         this.random = random;
+        this.output = output;
         this.allRooms = new ArrayList<>();
         this.player = new Player("Student");
         this.commandWords = new CommandWords();
@@ -97,11 +117,11 @@ public class Game
         Room outside, theater, pub, lab, office;
 
         // create the rooms
-        outside = new Room("outside the main entrance of the university");
-        theater = new Room("in a lecture theater");
-        pub = new Room("in the campus pub");
-        lab = new Room("in a computing lab");
-        office = new Room("in the computing admin office");
+        outside = new Room("outside", "outside the main entrance of the university");
+        theater = new Room("theater", "in a lecture theater");
+        pub = new Room("pub", "in the campus pub");
+        lab = new Room("lab", "in a computing lab");
+        office = new Room("office", "in the computing admin office");
 
         // initialise room exits
         outside.setExit("east", theater);
@@ -173,20 +193,20 @@ public class Game
             Command command = parser.getCommand();
             finished = processCommand(command);
         }
-        System.out.println("Thank you for playing.  Good bye.");
+        output("Thank you for playing.  Good bye.");
     }
 
     /**
      * 向用户输出欢迎信息.
      */
-    private void printWelcome()
+    public void printWelcome()
     {
-        System.out.println();
-        System.out.println("Welcome to the World of Zuul!");
-        System.out.println("World of Zuul is a new, incredibly boring adventure game.");
-        System.out.println("Type 'help' if you need help.");
-        System.out.println();
-        System.out.println(player.getCurrentRoom().getLongDescription());
+        output("");
+        output("Welcome to the World of Zuul!");
+        output("World of Zuul is a new, incredibly boring adventure game.");
+        output("Type 'help' if you need help.");
+        output("");
+        output(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -198,16 +218,36 @@ public class Game
     public boolean processCommand(Command command)
     {
         if (command == null || command.isUnknown()) {
-            System.out.println("I don't know what you mean...");
+            output("I don't know what you mean...");
             return false;
         }
 
         CommandHandler handler = commandWords.getCommandHandler(command.getCommandWord());
         if (handler == null) {
-            System.out.println("I don't know what you mean...");
+            output("I don't know what you mean...");
             return false;
         }
         return handler.execute(this, command);
+    }
+
+    /**
+     * 通过输出通道向用户输出一条游戏提示信息.
+     * @param message 待输出的提示文本.
+     */
+    public void output(String message)
+    {
+        output.accept(message);
+    }
+
+    /**
+     * 解析一行命令文本并返回对应的命令对象.
+     * 图形界面通过该方法把输入框中的文本转换为命令，从而与控制台版共用解析规则.
+     * @param line 命令文本.
+     * @return 解析生成的命令对象.
+     */
+    public Command parseCommand(String line)
+    {
+        return parser.getCommand(line);
     }
 
     /**
@@ -247,10 +287,24 @@ public class Game
     }
 
     /**
+     * 获取全部房间的标识与对象映射.
+     * 该映射供界面层与存档功能定位具体房间使用.
+     * @return 房间标识到房间对象的映射.
+     */
+    public Map<String, Room> getRoomMap()
+    {
+        Map<String, Room> rooms = new LinkedHashMap<>();
+        for (Room room : allRooms) {
+            rooms.put(room.getKey(), room);
+        }
+        return rooms;
+    }
+
+    /**
      * 打印输出当前游戏支持的所有合法命令词列表.
      */
     public void showCommands()
     {
-        parser.showCommands();
+        output(commandWords.getCommandList());
     }
 }

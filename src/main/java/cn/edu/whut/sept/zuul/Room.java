@@ -15,19 +15,38 @@ import java.util.List;
  * @version 1.1
  */
 public class Room {
+    private final String key;
     private final String description;
     private final Map<String, Room> exits;
     private final List<Item> items;
-
 
     /**
      * 创建一个带有指定描述的房间，初始时不包含任何出口与物品.
      * @param description 房间的简短描述，如“in a computing lab”.
      */
     public Room (String description) {
+        this(null, description);
+    }
+
+    /**
+     * 创建一个带有稳定标识与描述的房间，初始时不包含任何出口与物品.
+     * 房间标识用于界面显示、存档读写等场景，需要在程序运行期间保持稳定.
+     * @param key 房间的稳定标识，如 "outside"；为 null 时使用描述文本代替.
+     * @param description 房间的简短描述，如“in a computing lab”.
+     */
+    public Room (String key, String description) {
+        this.key = key;
         this.description = description;
         this.exits = new LinkedHashMap<>();
         this.items = new ArrayList<>();
+    }
+
+    /**
+     * 获取房间的稳定标识.
+     * @return 房间标识字符串；未设置标识时返回房间描述.
+     */
+    public String getKey () {
+        return (key == null) ? description : key;
     }
 
     /**
@@ -76,6 +95,15 @@ public class Room {
      */
     public Room getExit (String direction) {
         return exits.get(direction);
+    }
+
+    /**
+     * 获取当前房间所有出口方向的只读集合.
+     * 该方法供图形界面动态生成方向按钮使用.
+     * @return 不可修改的出口方向集合，迭代顺序与出口创建顺序一致.
+     */
+    public Set<String> getExitDirections () {
+        return Collections.unmodifiableSet(exits.keySet());
     }
 
     /**
@@ -164,7 +192,4 @@ public class Room {
         return sb.toString();
     }
 }
-
-
-
 

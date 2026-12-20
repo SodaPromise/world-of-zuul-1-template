@@ -23,7 +23,7 @@ public class QuitCommand implements CommandHandler
     public boolean execute(Game game, Command command)
     {
         if (command.hasSecondWord()) {
-            System.out.println("Quit what?");
+            game.output("Quit what?");
             return false;
         }
         else {

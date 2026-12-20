@@ -26,7 +26,7 @@ public class EatCommand implements CommandHandler
     public boolean execute(Game game, Command command)
     {
         if (!command.hasSecondWord()) {
-            System.out.println("Eat what?");
+            game.output("Eat what?");
             return false;
         }
 
@@ -48,17 +48,17 @@ public class EatCommand implements CommandHandler
         }
 
         if (food == null) {
-            System.out.println("There is no '" + foodName + "' to eat here.");
+            game.output("There is no '" + foodName + "' to eat here.");
             return false;
         }
 
         if (!player.eatCookie(food)) {
-            System.out.println("You cannot eat the " + food.getName() + ".");
+            game.output("You cannot eat the " + food.getName() + ".");
             return false;
         }
 
-        System.out.println("You eat the " + food.getName() + ".");
-        System.out.println("Your carrying capacity is now " + player.getMaxWeight() + " kg.");
+        game.output("You eat the " + food.getName() + ".");
+        game.output("Your carrying capacity is now " + player.getMaxWeight() + " kg.");
         game.spawnMagicCookie();
         return false;
     }

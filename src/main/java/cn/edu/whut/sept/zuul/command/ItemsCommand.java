@@ -26,9 +26,9 @@ public class ItemsCommand implements CommandHandler
         Player player = game.getPlayer();
         Room room = player.getCurrentRoom();
 
-        System.out.println(room.getItemString());
-        System.out.println();
-        System.out.println(player.getInventoryString());
+        game.output(room.getItemString());
+        game.output("");
+        game.output(player.getInventoryString());
         return false;
     }
 }

@@ -26,7 +26,7 @@ public class DropCommand implements CommandHandler
     public boolean execute(Game game, Command command)
     {
         if (!command.hasSecondWord()) {
-            System.out.println("Drop what?");
+            game.output("Drop what?");
             return false;
         }
 
@@ -37,23 +37,23 @@ public class DropCommand implements CommandHandler
         if ("all".equalsIgnoreCase(itemName)) {
             List<Item> dropped = player.dropAll();
             if (dropped.isEmpty()) {
-                System.out.println("You are not carrying anything.");
+                game.output("You are not carrying anything.");
                 return false;
             }
             for (Item item : dropped) {
                 room.addItem(item);
             }
-            System.out.println("You drop all " + dropped.size() + " of your items.");
+            game.output("You drop all " + dropped.size() + " of your items.");
             return false;
         }
 
         Item item = player.drop(itemName);
         if (item == null) {
-            System.out.println("You are not carrying a '" + itemName + "'.");
+            game.output("You are not carrying a '" + itemName + "'.");
             return false;
         }
         room.addItem(item);
-        System.out.println("You drop the " + item.getName() + ".");
+        game.output("You drop the " + item.getName() + ".");
         return false;
     }
 }
