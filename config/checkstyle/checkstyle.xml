@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+    项目自有代码规范配置（World of Zuul）
+
+    设计说明：
+    1. 本配置在 Maven 官方 sun_checks.xml 的基础上裁剪而成，使检查规则与本项目
+       实际采用的代码风格保持一致——样例工程源自 Koelling & Barnes 的教学样例，
+       沿用 Allman 风格（大括号独占一行）与 4 空格缩进，README 任务要求也强调
+       标注与维护应贴近样例源码风格，因此不做大范围格式化改写。
+    2. 仅保留具备实际检查价值的规则：命名规范、未使用导入、缺失 Javadoc、
+       缩进与括号位置、空白与文件格式、空语句块、equals 与 hashCode 配对等，
+       关闭那些在中文注释与教学代码场景下容易产生噪声的规则。
+    3. 检查目标为「发现问题」而非「制造噪声」：运行 mvn checkstyle:check 后
+       应达到 0 error、0 warning，任何新增告警都视为需要处理的问题。
+-->
+<module name="Checker">
+    <property name="severity" value="warning"/>
+    <property name="fileExtensions" value="java"/>
+
+    <!-- ============ 文件级检查 ============ -->
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="true"/>
+    </module>
+    <module name="NewlineAtEndOfFile"/>
+    <module name="FileLength">
+        <property name="max" value="2000"/>
+    </module>
+    <module name="LineLength">
+        <property name="max" value="120"/>
+        <property name="ignorePattern" value="^ *\* *[^ ]+$"/>
+    </module>
+
+    <module name="TreeWalker">
+
+        <!-- ============ 导入与包 ============ -->
+        <module name="AvoidStarImport"/>
+        <module name="RedundantImport"/>
+        <module name="UnusedImports"/>
+        <module name="PackageName"/>
+
+        <!-- ============ 命名规范 ============ -->
+        <module name="TypeName"/>
+        <module name="MethodName"/>
+        <module name="MemberName"/>
+        <module name="ParameterName"/>
+        <module name="LocalVariableName"/>
+        <module name="ConstantName"/>
+
+        <!-- ============ 修饰符与声明 ============ -->
+        <module name="ModifierOrder"/>
+        <module name="RedundantModifier"/>
+        <module name="InterfaceIsType"/>
+        <module name="VisibilityModifier"/>
+        <module name="FinalClass"/>
+        <module name="HideUtilityClassConstructor"/>
+        <module name="NeedBraces"/>
+        <module name="EmptyStatement"/>
+        <module name="EqualsHashCode"/>
+        <module name="ArrayTypeStyle"/>
+        <module name="UpperEll"/>
+        <module name="OneStatementPerLine"/>
+
+        <!-- ============ 缩进（匹配项目 4 空格风格） ============ -->
+        <!-- 说明：样例工程自身的大括号风格并不统一（Room、Item 等类为同行，
+             Game 类为换行），强制统一位置会造成大面积无意义的格式改写，
+             因此本配置只约束缩进，不强制大括号所在行 -->
+        <module name="Indentation">
+            <property name="basicOffset" value="4"/>
+            <property name="braceAdjustment" value="0"/>
+            <property name="caseIndent" value="4"/>
+            <property name="throwsIndent" value="4"/>
+            <property name="arrayInitIndent" value="4"/>
+            <property name="lineWrappingIndentation" value="4"/>
+        </module>
+
+        <!-- ============ 空白与排版 ============ -->
+        <module name="WhitespaceAfter"/>
+        <module name="WhitespaceAround"/>
+        <module name="NoWhitespaceBefore"/>
+        <module name="ParenPad"/>
+        <module name="GenericWhitespace"/>
+        <module name="EmptyLineSeparator">
+            <property name="allowNoEmptyLineBetweenFields" value="true"/>
+            <property name="allowMultipleEmptyLines" value="false"/>
+            <property name="tokens" value="PACKAGE_DEF, IMPORT, CLASS_DEF, INTERFACE_DEF, ENUM_DEF,
+                    STATIC_INIT, INSTANCE_INIT, METHOD_DEF, CTOR_DEF"/>
+        </module>
+
+        <!-- ============ 注释与文档 ============ -->
+        <module name="JavadocStyle">
+            <property name="checkFirstSentence" value="false"/>
+            <property name="checkHtml" value="true"/>
+        </module>
+        <module name="MissingJavadocMethod">
+            <property name="scope" value="public"/>
+            <property name="minLineCount" value="0"/>
+            <property name="allowedAnnotations" value="Override"/>
+        </module>
+        <module name="MissingJavadocType">
+            <property name="scope" value="public"/>
+        </module>
+        <module name="CommentsIndentation"/>
+
+        <!-- ============ 常见缺陷 ============ -->
+        <module name="EmptyCatchBlock">
+            <property name="exceptionVariableName" value="expected|ignore"/>
+        </module>
+        <module name="FallThrough"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="SimplifyBooleanExpression"/>
+        <module name="SimplifyBooleanReturn"/>
+        <module name="StringLiteralEquality"/>
+    </module>
+</module>

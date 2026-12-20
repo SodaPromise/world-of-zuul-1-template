@@ -1,5 +1,14 @@
 package cn.edu.whut.sept.zuul;
 
+/**
+ * 该类表示游戏中可以拾取与携带的物品.
+ * <p>
+ * 每件物品包含名称、描述与重量三个属性，重量用于计算玩家的负重，
+ * 描述用于在界面上展示物品的详细信息.
+ *
+ * @author SodaPromise
+ * @version 1.1
+ */
 public class Item {
     private final String name;
     private final String description;

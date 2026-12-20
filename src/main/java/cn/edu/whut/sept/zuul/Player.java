@@ -110,6 +110,24 @@ public class Player
     }
 
     /**
+     * 按名称查找玩家随身携带的物品但不取出.
+     * @param itemName 物品名称，忽略大小写.
+     * @return 找到的物品对象；若背包中没有该物品则返回 null.
+     */
+    public Item findItem(String itemName)
+    {
+        if (itemName == null || itemName.isBlank()) {
+            return null;
+        }
+        for (Item item : inventory) {
+            if (item.getName().equalsIgnoreCase(itemName.trim())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
      * 计算玩家随身携带物品的总重量.
      * @return 当前随身物品的总重量值，单位为 kg.
      */

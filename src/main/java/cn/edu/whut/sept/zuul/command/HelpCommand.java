@@ -21,11 +21,11 @@ public class HelpCommand implements CommandHandler
     @Override
     public boolean execute(Game game, Command command)
     {
-        System.out.println("You are lost. You are alone. You wander");
-        System.out.println("around at the university.");
-        System.out.println();
-        System.out.println("Your command words are:");
-        game.showCommands();
+        game.output("You are lost. You are alone. You wander");
+        game.output("around at the university.");
+        game.output("");
+        game.output("Your command words are:");
+        game.output(game.getCommandWords().getCommandList());
         return false;
     }
 }

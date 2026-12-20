@@ -23,15 +23,18 @@ public class LookCommand implements CommandHandler {
             String itemName = command.getSecondWord();
             Item item = game.getCurrentRoom().getItem(itemName);
             if (item == null) {
-                System.out.println("There is no item named '" + itemName + "' here.");
+                item = game.getPlayer().findItem(itemName);
+            }
+            if (item == null) {
+                game.output("There is no item named '" + itemName + "' here.");
             }
             else {
-                System.out.println(item.getDetail());
+                game.output(item.getDetail());
             }
             return false;
         }
 
-        System.out.println(game.getCurrentRoom().getLongDescription());
+        game.output(game.getCurrentRoom().getLongDescription());
         return false;
     }
 }

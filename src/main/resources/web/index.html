@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World of Zuul · 校园冒险</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= 顶部 HUD ================= -->
+  <header class="hud">
+    <div class="avatar" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#FFD166" stroke="#2B3A55" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#2B3A55"/><circle cx="41" cy="28" r="4" fill="#2B3A55"/><path d="M20 40 q12 12 24 0" stroke="#2B3A55" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M12 20 q10 -12 20 -2" stroke="#E76F51" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="hud-text">
+      <div class="nick" id="playerName">Student</div>
+      <div class="where" id="location">outside the main entrance of the university</div>
+    </div>
+
+    <div class="hud-weight">
+      <svg class="ring" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="34" fill="none" stroke="#E7EDF7" stroke-width="11"/>
+        <circle id="ringFill" cx="42" cy="42" r="34" fill="none" stroke="#FFB020" stroke-width="11"
+                stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"
+                transform="rotate(-90 42 42)"/>
+        <text x="42" y="47" text-anchor="middle" id="weightText">0/15</text>
+      </svg>
+      <div class="weight-label">负重</div>
+    </div>
+
+    <nav class="menu">
+      <button class="menu-btn" id="btnNew">新游戏</button>
+      <button class="menu-btn" id="btnHelp">帮助</button>
+      <button class="menu-btn danger" id="btnExit">退出</button>
+    </nav>
+  </header>
+
+  <main class="grid">
+
+    <!-- ================= 左列：地图 + 房间物品 ================= -->
+    <section class="col">
+      <div class="card parchment">
+        <h2 class="card-title">校园地图 <span class="hint">点击房间即可前往</span></h2>
+        <svg id="map" viewBox="0 0 340 290" role="img" aria-label="校园地图"></svg>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">房间物品 <span class="hint" id="roomMeta"></span></h2>
+        <ul class="item-list" id="roomItems"></ul>
+      </div>
+    </section>
+
+    <!-- ================= 中列：终端 + 行动 ================= -->
+    <section class="col">
+      <div class="terminal">
+        <div class="term-bar">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="term-title">world-of-zuul — 终端</span>
+        </div>
+        <div class="term-body" id="log"></div>
+        <div class="term-input">
+          <span class="prompt">&gt;</span>
+          <input id="cmd" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="输入命令，例如 go east / take map / eat cookie">
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="act act-take" id="actTake"><span class="act-icon" data-icon="hand"></span>拾取</button>
+        <button class="act act-drop" id="actDrop"><span class="act-icon" data-icon="trash"></span>丢弃</button>
+        <button class="act act-look" id="actLook"><span class="act-icon" data-icon="eye"></span>查看</button>
+        <button class="act act-eat" id="actEat"><span class="act-icon" data-icon="cookie"></span>吃饼干</button>
+      </div>
+
+      <div class="dpad">
+        <button class="dir" data-dir="north" title="北">▲</button>
+        <button class="dir" data-dir="west" title="西">◀</button>
+        <button class="dir" data-dir="south" title="南">▼</button>
+        <button class="dir" data-dir="east" title="东">▶</button>
+        <div class="quick">
+          <button class="quick-btn" data-cmd="look">look</button>
+          <button class="quick-btn" data-cmd="items">items</button>
+          <button class="quick-btn" data-cmd="help">help</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 右列：背包 ================= -->
+    <section class="col">
+      <div class="card bag-card">
+        <h2 class="card-title">我的背包 <span class="hint" id="bagMeta"></span></h2>
+        <div class="bag-grid" id="bag"></div>
+      </div>
+      <div class="card tips">
+        <h2 class="card-title">操作提示</h2>
+        <ul class="tip-list">
+          <li>选中物品后点击「拾取 / 丢弃 / 查看」</li>
+          <li>地图上高亮的房间是当前位置</li>
+          <li>输入框可直接敲命令，回车执行</li>
+          <li>吃掉魔法饼干可提升负重上限</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

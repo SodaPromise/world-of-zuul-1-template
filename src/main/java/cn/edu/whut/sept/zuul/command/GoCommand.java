@@ -25,7 +25,7 @@ public class GoCommand implements CommandHandler
     {
         if (!command.hasSecondWord()) {
             // 如果没有第二个词，则无法确定要前往的方向
-            System.out.println("Go where?");
+            game.output("Go where?");
             return false;
         }
 
@@ -33,11 +33,11 @@ public class GoCommand implements CommandHandler
         Room nextRoom = game.getCurrentRoom().getExit(direction);
 
         if (nextRoom == null) {
-            System.out.println("There is no door!");
+            game.output("There is no door!");
         }
         else {
             game.setCurrentRoom(nextRoom);
-            System.out.println(game.getCurrentRoom().getLongDescription());
+            game.output(game.getCurrentRoom().getLongDescription());
         }
         return false;
     }

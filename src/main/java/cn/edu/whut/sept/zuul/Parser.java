@@ -43,20 +43,29 @@ public class Parser
      */
     public Command getCommand()
     {
-        String inputLine;   // 保存用户输入的整行文本
-        String word1 = null;
-        String word2 = null;
-
         System.out.print("> ");     // 打印输入提示符
 
         if (!reader.hasNextLine()) {
             // 输入流到达末尾时安全退出，避免抛出 NoSuchElementException
             return new Command("quit", null);
         }
-        inputLine = reader.nextLine();
+        return getCommand(reader.nextLine());
+    }
+
+    /**
+     * 将一行命令文本解析为对应的 Command 对象.
+     * 该方法不依赖输入流，可供图形界面直接解析用户输入的命令文本，
+     * 从而保证控制台版与图形版共用同一套命令解析规则.
+     * @param inputLine 命令文本，为 null 或空白时视为空命令.
+     * @return 解析生成的 Command 对象；若命令词非法则返回命令词为 null 的未知命令对象.
+     */
+    public Command getCommand(String inputLine)
+    {
+        String word1 = null;
+        String word2 = null;
 
         // 使用 try-with-resources 确保局部 Scanner 正确关闭，避免资源泄漏
-        try (Scanner tokenizer = new Scanner(inputLine)) {
+        try (Scanner tokenizer = new Scanner(inputLine == null ? "" : inputLine)) {
             if (tokenizer.hasNext()) {
                 word1 = tokenizer.next();       // 提取第一个词
                 if (tokenizer.hasNext()) {

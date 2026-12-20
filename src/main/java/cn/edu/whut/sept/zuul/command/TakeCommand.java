@@ -25,7 +25,7 @@ public class TakeCommand implements CommandHandler
     public boolean execute(Game game, Command command)
     {
         if (!command.hasSecondWord()) {
-            System.out.println("Take what?");
+            game.output("Take what?");
             return false;
         }
 
@@ -37,20 +37,20 @@ public class TakeCommand implements CommandHandler
         Item item = room.getItem(realName);
 
         if (item == null) {
-            System.out.println("There is no item named '" + itemName + "' here.");
+            game.output("There is no item named '" + itemName + "' here.");
             return false;
         }
 
         if (!player.canCarry(item)) {
-            System.out.println("You cannot carry the " + item.getName() + " - it is too heavy.");
-            System.out.println("Your carrying capacity is " + player.getMaxWeight()
+            game.output("You cannot carry the " + item.getName() + " - it is too heavy.");
+            game.output("Your carrying capacity is " + player.getMaxWeight()
                     + " kg, and you are already carrying " + player.getTotalWeight() + " kg.");
             return false;
         }
 
         Item taken = room.removeItem(realName);
         if (player.pickUp(taken)) {
-            System.out.println("You pick up the " + taken.getName() + ".");
+            game.output("You pick up the " + taken.getName() + ".");
         }
         return false;
     }
